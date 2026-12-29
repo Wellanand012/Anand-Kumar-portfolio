@@ -317,7 +317,6 @@
       .nav-links { gap: 7px; }
       .nav-links > a:not(.nav-contact) { display: none; }
       .nav-contact { min-height: 34px; padding: 0 10px; font-size: .66rem !important; }
-      .google-signin { min-height: 34px; padding: 0 9px; font-size: .62rem !important; }
       .account-name { max-width: 85px; font-size: .62rem; }
       .hero { padding: 70px 0 58px; }
       h1 { font-size: clamp(3.15rem, 15vw, 5rem); }
@@ -358,9 +357,6 @@
         <a href="#work">Projects</a>
         <a href="#skills">Skills</a>
         <a class="nav-contact" href="#contact">Contact ↗</a>
-        <button class="google-signin" id="google-signin" type="button">Sign in with Google</button>
-        <span class="account-name" id="account-name" hidden></span>
-        <button class="google-signin" id="google-signout" type="button" hidden>Sign out</button>
       </div>
     </div>
   </nav>
@@ -535,7 +531,7 @@
       <button class="assistant-close" id="assistant-close" type="button" aria-label="Close assistant">×</button>
     </header>
     <div class="assistant-messages" id="assistant-messages" aria-live="polite">
-      <div class="assistant-message">Hi! I can discuss defensive cybersecurity, AWS security fundamentals, and secure software development. Sign in with Google to ask a question.</div>
+      <div class="assistant-message">Hi! I can discuss defensive cybersecurity, AWS security fundamentals, and secure software development.</div>
     </div>
     <div class="assistant-status" id="assistant-status" role="status"></div>
     <form class="assistant-form" id="assistant-form">

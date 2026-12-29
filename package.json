@@ -1,0 +1,15 @@
+{
+  "name": "interior-design-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "node --check app.js && node --check api/copilot-chat.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@microsoft/copilot-sdk": "2.0.16"
+  }
+}
