@@ -17,7 +17,8 @@ export default async function handler(request, response) {
   }
 
   try {
-    const upstream = await fetch(backendUrl.replace(//$/, '') + '/chat', {
+    const endpoint = backendUrl.endsWith('/') ? backendUrl.slice(0, -1) + '/chat' : backendUrl + '/chat';
+    const upstream = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
