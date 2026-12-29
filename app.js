@@ -158,26 +158,49 @@ form.addEventListener("submit", async event => {
 
 if (configured) {
       let app;
+      let appCheckReady = false;
       try {
               app = initializeApp(firebaseConfig);
-              const auth = getAuth(app);
-              window.interiorAuth = auth;
-              onAuthStateChanged(auth, updateAuthUI, error => {
-                        console.error("Unable to read Google sign-in state:", error);
-                        setStatus("Could not check sign-in status. Please refresh the page.");
-              });
       } catch (error) {
               console.error("Firebase initialization failed:", error);
               signInButton.disabled = true;
               setStatus("Firebase configuration is invalid. Please contact the site owner.");
       }
 
-      if (app && recaptchaSiteKey !== "YOUR_RECAPTCHA_ENTERPRISE_SITE_KEY") {
+      // Initialize App Check immediately after Firebase so protected services
+      // cannot make requests before an App Check provider is registered.
+      if (app && recaptchaSiteKey && recaptchaSiteKey !== "YOUR_RECAPTCHA_ENTERPRISE_SITE_KEY") {
               try {
                         initializeAppCheck(app, {
                                     provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
                                     isTokenAutoRefreshEnabled: true
                         });
+                        appCheckReady = true;
+              } catch (error) {
+                        console.error("Firebase App Check initialization failed:", error);
+                        assistantSetupMessage = "App Check setup failed. Verify the reCAPTCHA Enterprise site key and Firebase App Check registration.";
+              }
+      } else if (app) {
+              assistantSetupMessage = "Gemini setup incomplete: configure App Check with a reCAPTCHA Enterprise site key.";
+      }
+
+      if (app) {
+              try {
+                        const auth = getAuth(app);
+                        window.interiorAuth = auth;
+                        onAuthStateChanged(auth, updateAuthUI, error => {
+                                    console.error("Unable to read Google sign-in state:", error);
+                                    setStatus("Could not check sign-in status. Please refresh the page.");
+                        });
+              } catch (error) {
+                        console.error("Firebase Authentication initialization failed:", error);
+                        signInButton.disabled = true;
+                        setStatus("Firebase Authentication could not start. Please contact the site owner.");
+              }
+      }
+
+      if (app && appCheckReady) {
+              try {
                         const ai = getAI(app, {backend: new GoogleAIBackend()});
                         const model = getGenerativeModel(ai, {
                                     model: "gemini-4-hydrogen",
@@ -195,8 +218,6 @@ if (configured) {
                         console.error("Firebase AI Logic initialization failed:", error);
                         assistantSetupMessage = "Gemini setup failed. Check Firebase AI Logic and App Check configuration.";
               }
-      } else if (app) {
-              assistantSetupMessage = "Gemini setup incomplete: enable Firebase AI Logic and configure App Check with a reCAPTCHA Enterprise site key.";
       }
 } else {
       signInButton.disabled = true;
