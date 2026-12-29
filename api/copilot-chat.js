@@ -55,9 +55,28 @@ export default async function handler(request, response) {
       console.error('GitHub Models request failed:', data);
       return response.status(upstream.status).json({ error: 'Copilot Models could not answer the question.' });
     }
-    const answer = data?.choices?.[0]?.message?.content?.trim();
-    if (!answer) return response.status(502).json({ error: 'Copilot Models returned an empty response.' });
-    return response.status(200).json({ answer });
+
+    let answer = data?.choices?.[0]?.message?.content;
+    if (Array.isArray(answer)) {
+      answer = answer.filter(part => typeof part === 'string' || typeof part?.text === 'string')
+        .map(part => typeof part === 'string' ? part : part.text)
+        .join('
+')
+        .trim();
+    }
+    if (!answer && Array.isArray(data?.output)) {
+      answer = data.output
+        .flatMap(item => Array.isArray(item?.content) ? item.content : [])
+        .filter(part => typeof part?.text === 'string')
+        .map(part => part.text)
+        .join('
+')
+        .trim();
+    }
+    if (typeof answer !== 'string' || !answer.trim()) {
+      return response.status(502).json({ error: 'Copilot Models returned an empty response.' });
+    }
+    return response.status(200).json({ answer: answer.trim() });
   } catch (error) {
     console.error('GitHub Models fallback failed:', error);
     return response.status(502).json({ error: 'Could not reach Copilot Models.' });
