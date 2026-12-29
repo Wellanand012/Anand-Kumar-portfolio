@@ -36,14 +36,15 @@ export default async function handler(request, response) {
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
+      console.error('GitHub Models request failed:', data);
       return response.status(upstream.status).json({ error: 'Copilot Models could not answer the question.' });
     }
 
     let answer = '';
-    const choicesContent = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : null;
-    if (typeof choicesContent === 'string') {
-      answer = choicesContent.trim();
-    } else if (Array.isArray(choicesContent)) {
+    const choice = data && data.choices && data.choices[0];
+    const choicesContent = choice && choice.message ? choice.message.content : null;
+    if (typeof choicesContent === 'string') answer = choicesContent.trim();
+    else if (Array.isArray(choicesContent)) {
       const parts = [];
       for (const part of choicesContent) {
         if (typeof part === 'string') parts.push(part);
@@ -51,8 +52,14 @@ export default async function handler(request, response) {
       }
       answer = parts.join(' ').trim();
     }
+    if (!answer && typeof data.output_text === 'string') answer = data.output_text.trim();
+    if (!answer && typeof data.text === 'string') answer = data.text.trim();
+    if (!answer && typeof data.result === 'string') answer = data.result.trim();
 
-    if (!answer) return response.status(502).json({ error: 'Copilot Models returned an empty response.' });
+    if (!answer) {
+      console.error('GitHub Models returned unexpected payload:', data);
+      return response.status(502).json({ error: 'Copilot Models returned an empty response.' });
+    }
     return response.status(200).json({ answer: answer });
   } catch (error) {
     console.error('GitHub Models fallback failed:', error);
