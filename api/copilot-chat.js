@@ -16,7 +16,7 @@ export default async function handler(request, response) {
   }
 
   try {
-    const upstream = await fetch('https://models.github.ai/inference/chat/completions', {
+    const upstream = await fetch('https://models.inference.ai.azure.com/chat/completions', {
       method: 'POST',
       headers: {
         'Accept': 'application/vnd.github+json',
@@ -24,7 +24,7 @@ export default async function handler(request, response) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'openai/gpt-4o-mini',
+        model: 'gpt-4o-mini',
         messages: [
           { role: 'system', content: 'You are Anand Kumar, a friendly cybersecurity and software development assistant.' },
           { role: 'user', content: question }
@@ -40,22 +40,16 @@ export default async function handler(request, response) {
       return response.status(upstream.status).json({ error: 'Copilot Models could not answer the question.' });
     }
 
-    let answer = '';
-    const choice = data && data.choices && data.choices[0];
-    const choicesContent = choice && choice.message ? choice.message.content : null;
-    if (typeof choicesContent === 'string') answer = choicesContent.trim();
-    else if (Array.isArray(choicesContent)) {
+    let answer = data?.choices?.[0]?.message?.content;
+    if (Array.isArray(answer)) {
       const parts = [];
-      for (const part of choicesContent) {
+      for (const part of answer) {
         if (typeof part === 'string') parts.push(part);
         else if (part && typeof part.text === 'string') parts.push(part.text);
       }
       answer = parts.join(' ').trim();
     }
-    if (!answer && typeof data.output_text === 'string') answer = data.output_text.trim();
-    if (!answer && typeof data.text === 'string') answer = data.text.trim();
-    if (!answer && typeof data.result === 'string') answer = data.result.trim();
-
+    if (!answer) answer = typeof data.output_text === 'string' ? data.output_text.trim() : '';
     if (!answer) {
       console.error('GitHub Models returned unexpected payload:', data);
       return response.status(502).json({ error: 'Copilot Models returned an empty response.' });
