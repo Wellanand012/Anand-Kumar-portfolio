@@ -12,7 +12,8 @@ export default async function handler(request, response) {
   if (!question || question.length > 1200) {
     return response.status(400).json({ error: 'Enter a question between 1 and 1200 characters.' });
   }
-  const token = process.env.COPILOT_GITHUB_TOKEN || process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+  const githubPatKey = Object.keys(process.env).find(key => key.startsWith('github_pat_'));
+  const token = process.env.COPILOT_GITHUB_TOKEN || process.env.GH_TOKEN || process.env.GITHUB_TOKEN || (githubPatKey ? process.env[githubPatKey] : undefined);
   if (!token) return response.status(503).json({ error: 'Copilot is not configured.' });
 
   const client = new CopilotClient({ mode: 'coding-agent', github: { token, useLoggedInUser: false } });
