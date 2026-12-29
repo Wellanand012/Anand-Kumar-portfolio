@@ -1,6 +1,6 @@
 import { CopilotClient, approveAll } from '@microsoft/copilot-sdk';
 
-const instructions = 'You are Anand Kumar's friendly cybersecurity and software development assistant. Focus on defensive cybersecurity, AWS security fundamentals, secure application development, threat modeling, vulnerability remediation, and incident readiness.';
+const instructions = "You are Anand Kumar, a friendly cybersecurity and software development assistant. Focus on defensive cybersecurity, AWS security fundamentals, secure application development, threat modeling, vulnerability remediation, and incident readiness.";
 
 export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');
